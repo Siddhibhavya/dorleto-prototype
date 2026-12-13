@@ -144,7 +144,7 @@ h2{font-size:17px;font-weight:600}
 @keyframes up{from{transform:translateY(100%)}}
 .plain{position:absolute;inset:44px 0 0;overflow-y:auto;padding:16px 16px 120px;scrollbar-width:none}
 </style>
-<div class="top"><button data-v="c">C · top chips</button><button data-v="d">D · side bar</button></div>
+<div class="top"><button data-v="c">A · top chips</button><button data-v="d">B · side bar</button></div>
 <div class="stage"><div class="phone" id="phone"></div></div>
 <script src="icons.js"></script>
 <script>
@@ -302,7 +302,7 @@ addEventListener("pointermove",e=>{if(!dg)return;const d=(dg.x-e.clientX)/(phone
 addEventListener("pointerup",()=>dg=null);
 phone.addEventListener("click",e=>{if(dragged&&e.target.closest(".pills")){e.stopPropagation();dragged=false}},true);
 phone.addEventListener("dragstart",e=>e.preventDefault());
-if(new URLSearchParams(location.search).get("v")==="d")S.v="d";
+if(new URLSearchParams(location.search).get("v")==="b")S.v="d";
 addEventListener("resize",fit);fit();render();
 </script>
 </body>
