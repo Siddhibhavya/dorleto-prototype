@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dorleto practice demo</title>
+<meta name="claude:search" content="A clickable phone-sized practice prototype of a rental home app, with home, search, map explore and saved screens. You can type to search, switch property types, filter by price and sort. It compares a top-chip layout with a side-bar layout.">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#141414;--muted:#5c5c5c;--bg:#fffef9;--wheat:#fff7e5;--y:#fcd40d;--ys:#fff4c2;--line:#e2dfd4;--teal:#17696e;--gold:#e3c65a}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{background:#1c1c1e;font-family:Inter,system-ui,sans-serif;color:var(--ink);min-height:100vh;display:flex;flex-direction:column;align-items:center;overflow-x:hidden}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{display:flex;gap:8px;padding:12px}
+.top button{color:#fff;border:1px solid #555;border-radius:20px;padding:8px 16px;font-size:13px;font-weight:600}
+.top button.on{background:var(--y);border-color:var(--y);color:var(--ink)}
+.stage{position:relative}
+.phone{width:393px;height:852px;background:var(--wheat);position:absolute;left:0;top:0;transform-origin:0 0;overflow:hidden;border-radius:44px}
+.status{position:absolute;top:0;left:0;right:0;height:44px;background:var(--wheat);z-index:40;padding:14px 24px;font-size:13px;font-weight:600}
+.screen{position:absolute;inset:0;background:var(--wheat);animation:in .3s ease-out}
+@keyframes in{from{opacity:0;transform:translateX(24px)}to{opacity:1;transform:none}}
+.scroll{position:absolute;left:0;right:0;top:44px;bottom:0;overflow-y:auto;overflow-x:hidden;scrollbar-width:none;overscroll-behavior:contain}
+.scroll::-webkit-scrollbar,.hs::-webkit-scrollbar{display:none}
+.hs{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:0 16px;flex:none}
+.nav{position:absolute;left:17.5px;width:358px;height:68px;top:768px;border-radius:34px;background:#fff;box-shadow:0 6px 24px #0000001f;display:flex;justify-content:space-around;align-items:center;z-index:30}
+.nav button{font-size:11px;font-weight:500;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:3px;width:70px}
+.nav i{width:56px;height:30px;border-radius:15px;display:grid;place-items:center;transition:background .25s}
+.nav .on{color:var(--ink)}.nav .on i{background:var(--y)}
+h2{font-size:17px;font-weight:600}
+.tag{display:inline-block;background:var(--ys);border-radius:6px;font-size:10px;font-weight:600;padding:2px 6px}
+.heart{width:44px;height:44px;border-radius:22px;background:#fff;display:grid;place-items:center;flex:none}
+.heart.on svg{fill:#e0445a;stroke:#e0445a}
+.ph{display:grid;place-items:center;background:#f4f2ea;color:var(--muted);font-size:11px;text-align:center;background-size:cover;background-position:center}
+</style>
+<style>
+.hero{position:absolute;top:0;left:0;width:393px;height:330px;border-radius:0 0 32px 32px;background:linear-gradient(#0000007a,#0000007a),url(img/hero.jpg) center/cover}
+.home .scroll{z-index:2}
+.wrap{position:relative;min-height:100%;padding-bottom:110px}
+.cover{position:absolute;left:0;right:0;top:286px;bottom:0;background:var(--wheat);border-radius:28px 28px 0 0}
+.intro{position:relative;height:172px;color:#fff;padding:10px 20px}
+.brand{display:flex;justify-content:space-between;align-items:center;color:var(--ink)}
+.chipb{display:flex;align-items:center;gap:6px;background:#fff;border-radius:22px;height:44px;padding:0 16px;font-weight:700;font-size:18px}
+.chipb img{height:22px}
+.intro p{font-size:15px;margin-top:14px}.intro h1{font-size:22px;margin-top:4px}.intro h2{margin-top:20px}
+.types{position:relative;display:flex;gap:11px;padding:0 20px;height:96px;align-items:flex-start;z-index:4}
+.type{width:80px;height:80px;border-radius:16px;border:1px solid;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;font-size:12px;transition:height .35s cubic-bezier(.3,.7,.2,1),padding .35s cubic-bezier(.3,.7,.2,1),border-radius .35s ease,background-color .35s ease,border-color .35s ease}
+.type.on{height:97px;background:#fff!important;border-color:var(--gold)!important;border-bottom:0;border-radius:18px 18px 0 0;padding-bottom:16px}
+.panel{position:sticky;top:0;z-index:3;margin:0 20px;background:#fff;border:1px solid var(--gold);border-radius:20px;padding:14px;transition:box-shadow .2s,border-radius .35s ease}
+.panel.l:not(.stuck){border-top-left-radius:0}.panel.r:not(.stuck){border-top-right-radius:0}
+.panel{border-bottom-color:transparent;border-radius:20px 20px 0 0;padding-bottom:10px}
+.panel.stuck{box-shadow:0 0 0 20px var(--wheat);clip-path:inset(-20px -20px 0 -20px);border-bottom-color:var(--gold);border-radius:20px}
+.pillbox{position:relative;margin:0 20px;background:#fff;border:1px solid var(--gold);border-top:0;border-radius:0 0 20px 20px;padding:0 14px 14px}
+.pills{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 -14px;padding:0 14px;cursor:grab}
+.pills::-webkit-scrollbar{display:none}
+.pill{position:relative;flex:none;width:230px;height:56px;border-radius:28px;border:1px solid var(--line);background:var(--wheat);overflow:hidden;text-align:left;padding:0 70px 0 18px;animation:in .25s ease-out}
+.pill strong,.pill small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pill strong{font-size:12px}.pill small{font-size:11px;color:var(--muted);margin-top:2px}.pill small b{display:inline;font-size:13px;color:var(--ink);margin:0}
+.pill .ph{position:absolute;right:0;top:0;width:82px;height:100%;font-size:0;-webkit-mask-image:linear-gradient(90deg,transparent,#000 55%);mask-image:linear-gradient(90deg,transparent,#000 55%)}
+.panel b{display:flex;gap:6px;align-items:center;font-size:13px;font-weight:600;margin-bottom:12px}
+.field{width:100%;height:56px;border:1px solid var(--line);border-radius:14px;display:flex;align-items:center;justify-content:space-between;padding:0 6px 0 15px;color:var(--muted);font-size:15px}
+.field i{width:44px;height:44px;border-radius:12px;background:var(--y);display:grid;place-items:center;color:var(--ink)}
+.body{position:relative;padding:24px 20px 0;display:flex;flex-direction:column;gap:22px}
+.sh{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.sh button{color:var(--teal);font-size:13px;font-weight:600}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.mini{background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden;text-align:left;animation:in .3s ease-out}
+.mini .ph{height:108px}.mini div:last-child{padding:8px 10px;font-size:12px;color:var(--muted)}
+.mini strong{display:block;color:var(--ink);font-size:13px}.mini em{display:block;font-style:normal;color:var(--ink);font-weight:600;font-size:17px;margin-top:4px}
+.act{height:106px;border-radius:18px;background-size:cover;position:relative;padding:12px;font-weight:600;font-size:13px;display:flex;flex-direction:column;justify-content:space-between;text-align:left}
+.act i{width:36px;height:36px;border-radius:10px;background:var(--ys);display:grid;place-items:center}
+.offers{margin:0 -20px;padding:0 20px;scroll-snap-type:x mandatory;scroll-padding:0 20px}
+.offer{flex:none;width:290px;height:113px;border-radius:16px;background-size:cover;padding:20px 16px;scroll-snap-align:start;font-size:12px}
+.offer h2{margin-bottom:6px}.offer p{max-width:170px}
+.svc{display:flex;justify-content:space-between}
+.svc div{width:80px;height:72px;border-radius:16px;border:1px solid;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font-size:12px}
+.why{height:124px;border-radius:18px;background:#ffc9d2 url(img/villa.png) right bottom/auto 96px no-repeat;border:1px solid #0003;padding:28px 16px;font-size:12px}
+.why p{max-width:180px;margin-top:6px}
+</style>
+<style>
+.head{position:absolute;top:0;left:0;right:0;padding-top:44px;background:var(--bg);z-index:10;border-radius:0 0 20px 20px;box-shadow:0 2px 10px #0000000f}
+.bar{margin:0 16px 8px;height:52px;border:1px solid var(--line);border-radius:14px;display:flex;align-items:center;gap:6px;padding:0 4px;background:#fff}
+.bar .ib{width:44px;height:44px;display:grid;place-items:center;border-radius:12px;flex:none}
+.bar .y{background:var(--y)}
+.bar .mid{flex:1;text-align:left;font-size:13px;font-weight:600;min-width:0}
+.bar small{display:block;font-weight:400;font-size:12px;color:var(--muted)}
+.bar input{flex:1;min-width:0;border:0;font:inherit;font-size:15px;outline:0;background:none}
+.chip{flex:none;height:44px;border:1px solid var(--line);background:#fff;border-radius:22px;padding:0 14px;font-size:13px;font-weight:600;display:flex;align-items:center;gap:6px;transition:background .25s}
+.chip svg{width:16px;height:16px}.chip.on{background:var(--y);border-color:var(--y)}
+.head .hs{padding-bottom:8px}
+.map{z-index:0;position:absolute;left:0;right:0;top:44px;height:660px;background:url(img/map.jpg) center/cover}
+.attr{position:absolute;right:8px;top:218px;font-size:10px;color:#fff;z-index:1}
+.pin{position:absolute;background:#fff;border-radius:18px;padding:8px 12px;font-size:13px;font-weight:600;box-shadow:0 3px 8px #0006;animation:in .3s ease-out}
+.pin.on{background:var(--y)}
+.sheet{position:absolute;left:0;right:0;bottom:0;height:var(--h);background:var(--wheat);border-radius:24px 24px 0 0;z-index:8;transition:height .35s cubic-bezier(.2,.8,.2,1);display:flex;flex-direction:column}
+.grab{touch-action:none;cursor:grab;padding:8px 16px 12px;flex:none;user-select:none}
+.grab i{display:block;width:40px;height:4px;border-radius:2px;background:var(--line);margin:0 auto 12px}
+.grab div{display:flex;justify-content:space-between;align-items:center}
+.grab span{font-size:13px;color:var(--muted)}
+.list{flex:1;overflow-y:auto;scrollbar-width:none;padding:0 16px 120px;overscroll-behavior:contain}
+.card{background:#fff;border:1px solid var(--line);border-radius:18px;overflow:hidden;margin-bottom:12px;position:relative}
+.card .ph{height:184px}.card .heart{position:absolute;right:12px;top:12px}
+.card>div:last-child{padding:12px 14px;font-size:13px;color:var(--muted)}
+.card strong{display:block;color:var(--ink);font-size:17px;margin-bottom:4px}
+.card em{display:block;font-style:normal;color:var(--ink);font-size:22px;font-weight:700;margin-top:8px}
+.card em small{font-size:12px;font-weight:400;color:var(--muted)}
+.empty{text-align:center;padding:40px 24px;color:var(--muted);font-size:14px;display:flex;flex-direction:column;align-items:center;gap:12px}
+.sug{display:flex;gap:12px;align-items:center;width:100%;text-align:left;background:#fff;border:1px solid var(--line);border-radius:40px;padding:8px 16px 8px 8px;margin-bottom:8px;animation:in .25s ease-out}
+.sug .ph{width:56px;height:56px;border-radius:28px;flex:none;font-size:9px}
+.sug strong{display:block;font-size:14px}.sug em{display:block;font-style:normal;font-size:15px;font-weight:600;margin-top:2px}
+.sug small{font-size:12px;color:var(--muted)}
+.sug span{flex:1;min-width:0}
+.rail{position:absolute;left:8px;top:260px;width:56px;background:#fff;border-radius:30px;box-shadow:0 6px 20px #0005;z-index:7;padding:6px 4px;display:flex;flex-direction:column;gap:4px;transition:opacity .2s}
+.rail button{height:56px;border-radius:22px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:10px;font-weight:600;line-height:1.1;transition:background .25s}
+.rail .on{background:var(--y)}
+.rail svg{width:18px;height:18px}
+.dim{position:absolute;inset:0;background:#0007;z-index:50;animation:fade .25s}
+@keyframes fade{from{opacity:0}}
+.drawer{position:absolute;left:0;top:0;bottom:0;width:300px;background:#fff;z-index:51;padding:60px 22px 24px;display:flex;flex-direction:column;animation:left .3s ease-out}
+@keyframes left{from{transform:translateX(-100%)}}
+.prog{position:absolute;left:22px;right:22px;top:44px;display:flex;gap:6px}
+.prog i{flex:1;height:4px;border-radius:2px;background:var(--line);transition:background .25s}.prog i.on{background:var(--y)}
+.back{display:flex;gap:6px;align-items:center;color:var(--teal);font-size:14px;font-weight:600;text-decoration:underline;align-self:flex-start;min-height:44px}
+.drawer h3,.bsheet h3{font-size:22px;margin-bottom:14px;display:flex;justify-content:space-between;align-items:center}
+.wheels{display:flex;gap:12px;margin:6px 0 16px}
+.wheels label{flex:1;font-size:12px;color:var(--muted)}
+.wheel{height:132px;overflow-y:auto;scrollbar-width:none;border:1px solid var(--line);border-radius:12px;margin-top:6px;scroll-snap-type:y mandatory;padding:44px 0}
+.wheel button{display:block;width:100%;height:44px;scroll-snap-align:center;font-size:15px}
+.wheel button.on{background:var(--ys);font-weight:700}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opts .chip{border-radius:10px}
+.opts.two .chip{width:124px;justify-content:center}
+.opts.col .chip{width:100%}
+.cta{width:100%;height:52px;border-radius:10px;background:var(--y);font-weight:700;margin-top:auto;flex:none}
+.note{font-size:12px;color:var(--muted);margin-top:12px}
+.bsheet{position:absolute;left:0;right:0;bottom:0;background:#fff;border-radius:24px 24px 0 0;z-index:51;padding:20px 16px 24px;animation:up .3s ease-out}
+.bsheet .cta{margin-top:20px}
+@keyframes up{from{transform:translateY(100%)}}
+.plain{position:absolute;inset:44px 0 0;overflow-y:auto;padding:16px 16px 120px;scrollbar-width:none}
+</style>
+<div class="top"><button data-v="c">C · top chips</button><button data-v="d">D · side bar</button></div>
+<div class="stage"><div class="phone" id="phone"></div></div>
+<script src="icons.js"></script>
+<script>
+const I=n=>`<svg viewBox="0 0 24 24">${ICONS[n]}</svg>`;
+const TYPES=[["Single Room","bed-double","#f0faf9","#bee2df","#8a6d00"],["Apartment","building","#f0faf9","#bee2df","#17696e"],["Villa","palm","#f7f4ff","#d9cff8","#5b45c9"],["Commercial","briefcase","#fff5f2","#f5cdc2","#b4472a"]];
+/* first four rows come from the Figma file; rows with s:1 are made-up samples */
+const HOMES=[
+ {id:1,t:"Single Room",n:"Single room",a:"Ramnagar",p:7000,img:"proom",sp:"1 Bed"},
+ {id:2,t:"Single Room",n:"Single Room Near Swej Farm",a:"Govindpuri",p:5000,img:"pbalcony",sp:"1 Bed"},
+ {id:3,t:"Single Room",n:"Single Room in Govindpuri",a:"Govindpuri",p:7500,sp:"1 Bed · Kitchen"},
+ {id:4,t:"Apartment",n:"3BHK Well Maintained Flat",a:"Gopal Pura Mode",p:17000,img:"p3bhk",sp:"3 Beds · 1 Bath · 1900 sq.ft · Unfurnished"},
+ {id:5,t:"Apartment",n:"2BHK Flat",a:"Ambabari",p:12500,sp:"2 Beds · 1 Bath",s:1},
+ {id:6,t:"Apartment",n:"1BHK Flat",a:"Shastri Nagar",p:9000,sp:"1 Bed · 1 Bath",s:1},
+ {id:7,t:"Villa",n:"3BHK Villa",a:"Vidyadhar Nagar",p:25000,sp:"3 Beds · 3 Baths",s:1},
+ {id:8,t:"Villa",n:"Garden Villa",a:"Ambabari",p:23000,sp:"4 Beds · 3 Baths",s:1},
+ {id:9,t:"Commercial",n:"Shop space",a:"Gopal Pura Mode",p:11500,sp:"Ground floor",s:1},
+ {id:10,t:"Commercial",n:"Office space",a:"Shastri Nagar",p:17000,sp:"First floor",s:1}];
+const rs=n=>"₹"+n.toLocaleString("en-IN");
+const SPOTS=[[112,262],[280,240],[196,424],[112,466],[250,350],[90,360]];
+const S={v:"c",type:"Single Room",chip:"All",q:"",sort:"Relevance",min:2000,max:25000,saved:new Set(),stack:[],cur:"home",full:false,sel:null,step:0,sheet:null,date:"Any time",am:new Set()};
+const phone=document.getElementById("phone");
+const ph=(h,cls="")=>`<div class="ph ${cls}" ${h.img?`style="background-image:url(img/${h.img}.jpg)"`:""}>${h.img?"":"Photo<br>coming soon"}</div>`;
+const heart=h=>`<button class="heart ${S.saved.has(h.id)?"on":""}" data-a="heart" data-x="${h.id}" aria-label="Save ${h.n}">${I("heart")}</button>`;
+const tag=h=>h.s?' <span class="tag">Sample</span>':"";
+function results(type){
+ const q=S.q.trim().toLowerCase();
+ let r=HOMES.filter(h=>(type==="All"||h.t===type)&&h.p>=S.min&&h.p<=S.max&&(!q||(h.n+" "+h.a+" "+h.t).toLowerCase().includes(q)));
+ if(S.sort==="Price: low to high")r.sort((a,b)=>a.p-b.p);
+ if(S.sort==="Price: high to low")r.sort((a,b)=>b.p-a.p);
+ if(S.sel)r.sort((a,b)=>(b.id===S.sel)-(a.id===S.sel));
+ return r;
+}
+const empty=`<div class="empty">${I("search-x")}<div>No homes found for these filters.</div><button class="chip on" data-a="reset">Clear search and filters</button></div>`;
+const nav=on=>`<nav class="nav">${[["home","house","Home"],["explore","compass","Explore"],["saved","heart","Saved"],["profile","user","Profile"]].map(([k,i,l])=>`<button class="${on===k?"on":""}" data-a="tab" data-x="${k}"><i>${I(i)}</i>${l}</button>`).join("")}</nav>`;
+const card=h=>`<article class="card">${ph(h)}${heart(h)}<div><strong>${h.n}</strong>${h.a}, Jaipur${tag(h)}<br>${h.sp}<em>${rs(h.p)} <small>/month</small></em></div></article>`;
+const views={
+home(){
+ return `<div class="screen home"><div class="hero"></div><div class="scroll" id="sc"><div class="wrap"><div class="cover"></div>
+ <div class="intro"><div class="brand"><span class="chipb"><img src="img/mark.svg" alt="">Dorleto</span><span style="display:flex;gap:8px"><button class="heart" data-a="tab" data-x="saved" aria-label="Saved homes">${I("heart")}</button><button class="heart" aria-label="Notifications">${I("bell")}</button></span></div>
+ <p>Welcome, User</p><h1>Let's make renting hassle-free</h1><h2>Find by type</h2></div>
+ <div class="types">${TYPES.map(([n,i,bg,bd,c])=>`<button class="type ${S.type===n?"on":""}" data-a="type" data-x="${n}" style="background:${bg};border-color:${bd};color:${c}">${I(i)}${n}</button>`).join("")}</div>
+ <div class="panel ${corner()}" id="panel"><b>Searching in Jaipur ${I("chevron-down")}</b><button class="field" data-a="go" data-x="search">Search locality or landmark<i>${I("search")}</i></button></div>
+ <div class="pillbox"><div class="pills" id="pills">${pills()}</div></div>
+ <div class="body">
+ <section id="homes">${homesSec()}</section>
+ <section><div class="sh"><h2>Complete verification and agreement</h2></div><div class="grid"><div class="act" style="background-image:url(img/rent.jpg)"><i>${I("file-text")}</i><span>Rent<br>Agreement</span></div><div class="act" style="background-image:url(img/idv.jpg)"><i style="background:var(--teal);color:#fff">${I("user")}</i><span>Identity<br>Verification</span></div></div></section>
+ <section class="hs offers">${[["d1","Special Discounts","Limited-time discounts on handpicked properties."],["d2","Special Discounts","Limited-time discounts on handpicked properties."],["d3","Deal Zone","Exclusive deals on selected properties."]].map(o=>`<div class="offer" style="background-image:url(img/${o[0]}.jpg)"><h2>${o[1]}</h2><p>${o[2]}</p></div>`).join("")}</section>
+ <section><div class="sh"><h2>Coming soon · Home services</h2></div><div class="svc">${[["Cleaning","brush-cleaning",2],["Movers","truck",2],["Electrician","plug",3],["Plumbing","shower-head",1]].map(([n,i,k])=>`<div style="background:${TYPES[k][2]};border-color:${TYPES[k][3]}">${I(i)}${n}</div>`).join("")}</div></section>
+ <section class="why"><h2>Why Choose Dorleto?</h2><p>Rent with confidence, backed by verified users &amp; secure services.</p></section>
+ </div></div></div>${nav("home")}</div>`;
+},
+search(){
+ return `<div class="screen"><div class="head" style="padding-bottom:4px"><div class="bar"><button class="ib" data-a="back" aria-label="Back">${I("arrow-left")}</button><input id="q" placeholder="Search locality or landmark" aria-label="Search locality or landmark" value="${S.q.replace(/"/g,"&quot;")}" autocomplete="off"><button class="ib y" data-a="submit" aria-label="Search">${I("search")}</button></div>
+ <div class="hs">${["Ramnagar","Govindpuri","Gopal Pura Mode","Ambabari","Shastri Nagar","Vidyadhar Nagar"].map(a=>`<button class="chip" data-a="area" data-x="${a}">${a}</button>`).join("")}</div></div>
+ <div class="plain" style="top:170px"><p style="font-size:13px;font-weight:600;margin-bottom:10px">Searching in Jaipur · ${S.type}</p><div id="sugs">${sugs()}</div></div></div>`;
+},
+explore(){
+ const d=S.v==="d",type=d?S.type:S.chip,r=results(type);
+ return `<div class="screen"><span class="attr">Map data © Google</span><div class="map">${r.slice(0,6).map((h,i)=>`<button class="pin ${S.sel===h.id?"on":""}" data-a="pin" data-x="${h.id}" style="left:${SPOTS[i][0]}px;top:${SPOTS[i][1]-44}px">${rs(h.p)}</button>`).join("")}</div>
+ <div class="head"><div class="bar"><button class="ib" data-a="back" aria-label="Back">${I("arrow-left")}</button><button class="mid" data-a="go" data-x="search">${S.q?S.q.replace(/</g,"&lt;"):"Gopal Pura, Jaipur"}<small>${S.q?"Your search · tap to change":"Near searched location"}</small></button><button class="ib y" data-a="go" data-x="search" aria-label="Search">${I("search")}</button></div>
+ ${d?"":`<div class="hs" data-k="types">${["All",...TYPES.map(t=>t[0])].map(t=>`<button class="chip ${S.chip===t?"on":""}" data-a="chip" data-x="${t}">${t}</button>`).join("")}</div>
+ <div class="hs" data-k="tools">${[["Filters","sliders-horizontal"],["Sort","arrow-up-down"],["Price","tag"],["Availability","calendar"],["Amenities","layout-grid"]].map(([n,i])=>`<button class="chip" data-a="sheet" data-x="${n}">${I(i)}${n}</button>`).join("")}</div>`}</div>
+ ${d?`<div class="rail">${TYPES.map(([n,i])=>`<button class="${S.type===n?"on":""}" data-a="rail" data-x="${n}">${I(i)}${n==="Single Room"?"Single":n==="Apartment"?"Apart<br>ment":n==="Commercial"?"Commer<br>cial":n}</button>`).join("")}<button data-a="drawer">${I("sliders-horizontal")}Filters</button></div>`:""}
+ <div class="sheet" id="sheet" style="--h:${sheetH()}px"><div class="grab" id="grab"><i></i><div><h2>${r.length} ${r.length===1?"home":"homes"} nearby</h2><span>Sort: ${S.sort}</span></div></div><div class="list" id="list">${r.length?r.map(card).join(""):empty}</div></div>
+ ${nav("explore")}</div>`;
+},
+saved(){
+ const r=HOMES.filter(h=>S.saved.has(h.id));
+ return `<div class="screen"><div class="plain"><h2 style="margin-bottom:14px">Saved homes</h2>${r.length?r.map(card).join(""):`<div class="empty">${I("heart")}<div>Tap the heart on a home to save it here.</div></div>`}</div>${nav("saved")}</div>`;
+},
+profile(){return `<div class="screen"><div class="plain"><h2>Profile</h2><div class="empty">${I("user")}<div>Profile isn't part of this practice demo.</div></div></div>${nav("profile")}</div>`;}
+};
+const corner=()=>S.type===TYPES[0][0]?"l":S.type===TYPES[3][0]?"r":"";
+function homesSec(){return `<div class="sh"><h2>${S.type} in Jaipur</h2><button data-a="seemap">See map</button></div><div class="grid">${HOMES.filter(h=>h.t===S.type).slice(0,2).map(h=>`<button class="mini" data-a="open" data-x="${h.id}">${ph(h)}<div><strong>${h.n==="Single Room Near Swej Farm"?"Single Room":h.n}</strong>${h.a}${tag(h)}<em>${rs(h.p)} /mo</em></div></button>`).join("")}</div>`;}
+function pills(){return HOMES.filter(h=>h.t===S.type).map(h=>`<button class="pill" data-a="open" data-x="${h.id}"><strong>${h.n}</strong><small><b>${rs(h.p)}</b> · ${h.s?"Sample":h.a}</small>${ph(h)}</button>`).join("");}
+/* change the existing elements, so the tab can animate instead of being redrawn */
+function switchType(x){
+ S.type=x;
+ phone.querySelectorAll(".type").forEach(b=>b.classList.toggle("on",b.dataset.x===x));
+ const p=document.getElementById("panel");p.classList.remove("l","r");if(corner())p.classList.add(corner());
+ document.getElementById("homes").innerHTML=homesSec();
+ const l=document.getElementById("pills");l.innerHTML=pills();l.scrollLeft=0;
+}
+function sugs(){const r=results(S.type);return r.length?r.map(h=>`<button class="sug" data-a="open" data-x="${h.id}">${ph(h)}<span><strong>${h.n}</strong><small>${h.a}</small>${tag(h)}<em>${rs(h.p)}</em></span>${I("arrow-right")}</button>`).join(""):empty;}
+function sheetH(){if(S.full)return 852-(S.v==="d"?104:210);return S.v==="d"?236:336;}
+const DATES=["Any time","Right away","Within 15 days","Next month"],AMS=["Wi-Fi","Parking","Kitchen","AC","Balcony","Laundry"],SORTS=["Relevance","Price: low to high","Price: high to low"];
+function wheel(k){const a=[];for(let n=2000;n<=25000;n+=1000)a.push(n);if(k==="max")a.reverse();return `<div class="wheel" data-k="${k}">${a.map(n=>`<button class="${S[k]===n?"on":""}" data-a="price" data-x="${k}:${n}">${rs(n)}</button>`).join("")}</div>`;}
+const opts=(arr,cur,act,cls="")=>`<div class="opts ${cls}">${arr.map(o=>`<button class="chip ${(cur.has?cur.has(o):cur===o)?"on":""}" data-a="${act}" data-x="${o}">${o}</button>`).join("")}</div>`;
+const panels={
+ Price:()=>`<p style="font-size:13px">Monthly rent range</p><div class="wheels"><label>Minimum${wheel("min")}</label><label>Maximum${wheel("max")}</label></div><div class="opts">${[["Under ₹8k",2000,8000],["₹8k–15k",8000,15000],["₹15k+",15000,25000]].map(([l,a,b])=>`<button class="chip ${S.min===a&&S.max===b?"on":""}" data-a="quick" data-x="${a}:${b}">${l}</button>`).join("")}</div>`,
+ "Move-in date":()=>opts(DATES,S.date,"date","col")+`<p class="note">Dates aren't in the listing data, so this doesn't filter.</p>`,
+ Availability:()=>panels["Move-in date"](),
+ Amenities:()=>opts(AMS,S.am,"am","two")+`<p class="note">Amenities aren't in the listing data, so this doesn't filter.</p>`,
+ Sort:()=>opts(SORTS,S.sort,"sort","col"),
+ Filters:()=>panels.Price()
+};
+const STEPS=["Price","Move-in date","Amenities","Sort"];
+function overlay(){
+ if(!S.sheet)return "";
+ if(S.sheet==="drawer"){const n=STEPS[S.step];return `<div class="dim" data-a="close"></div><div class="drawer"><div class="prog">${STEPS.map((_,i)=>`<i class="${i<=S.step?"on":""}"></i>`).join("")}</div>${S.step?`<button class="back" data-a="prev">${I("arrow-left")}Back</button>`:`<div style="height:44px"></div>`}<h3>${n}<button class="heart" data-a="close" aria-label="Close">${I("x")}</button></h3>${panels[n]()}<button class="cta" data-a="next">${S.step<3?"Next: "+STEPS[S.step+1]:"Show homes"}</button></div>`;}
+ return `<div class="dim" data-a="close"></div><div class="bsheet"><h3>${S.sheet}<button class="heart" data-a="close" aria-label="Close">${I("x")}</button></h3>${panels[S.sheet]()}<button class="cta" data-a="close">Show homes</button></div>`;
+}
+function render(keep){
+ const pos={};phone.querySelectorAll("#sc,.hs[data-k],#list,.wheel,.plain").forEach(e=>pos[e.id||e.dataset.k||"plain"]=[e.scrollLeft,e.scrollTop]);
+ phone.innerHTML=`<div class="status">9:41</div>`+views[S.cur]()+overlay();
+ if(keep){phone.querySelectorAll(".screen,.drawer,.bsheet,.dim,.mini,.pin,.sug").forEach(e=>{if(!e.classList.contains("mini"))e.style.animation="none"});}
+ phone.querySelectorAll("#sc,.hs[data-k],#list,.wheel,.plain").forEach(e=>{const k=e.id||e.dataset.k||"plain";if(keep&&pos[k]){e.scrollLeft=pos[k][0];e.scrollTop=pos[k][1]}else if(e.classList.contains("wheel")){const on=e.querySelector(".on");if(on)e.scrollTop=on.offsetTop-e.offsetTop-44;}});
+ const sc=document.getElementById("sc");if(sc){const p=document.getElementById("panel");const f=()=>p.classList.toggle("stuck",p.getBoundingClientRect().top-sc.getBoundingClientRect().top<1);sc.onscroll=f;f();}
+ const g=document.getElementById("grab");if(g)drag(g);
+ const q=document.getElementById("q");if(q){q.oninput=()=>{S.q=q.value;S.sel=null;document.getElementById("sugs").innerHTML=sugs()};q.onkeydown=e=>{if(e.key==="Enter")act("submit")};if(!keep)q.focus({preventScroll:true});}
+ document.querySelectorAll(".top button").forEach(b=>b.classList.toggle("on",b.dataset.v===S.v));
+}
+function drag(g){
+ const sheet=document.getElementById("sheet");let y0=null,h0;
+ g.onpointerdown=e=>{y0=e.clientY;h0=sheet.offsetHeight;sheet.style.transition="none";g.setPointerCapture(e.pointerId)};
+ g.onpointermove=e=>{if(y0===null)return;const k=phone.getBoundingClientRect().height/852;sheet.style.setProperty("--h",Math.max(180,Math.min(852-(S.v==="d"?104:210),h0+(y0-e.clientY)/k))+"px")};
+ g.onpointerup=g.onpointercancel=e=>{if(y0===null)return;const d=y0-e.clientY;y0=null;sheet.style.transition="";S.full=Math.abs(d)<8?!S.full:d>0;sheet.style.setProperty("--h",sheetH()+"px")};
+}
+function go(v){if(v!==S.cur){S.stack.push(S.cur);S.cur=v;}render();}
+function act(a,x){
+ let keep=true;
+ if(a==="tab"){S.sel=null;S.full=false;return go(x)}
+ if(a==="go")return go(x);
+ if(a==="back"){S.cur=S.stack.pop()||"home";return render()}
+ if(a==="type")return switchType(x);
+ if(a==="rail"){S.type=x;S.sel=null}
+ if(a==="chip"){S.chip=x;S.sel=null;if(x!=="All")S.type=x}
+ if(a==="seemap"){S.chip=S.type;S.q="";S.full=false;return go("explore")}
+ if(a==="open"){const h=HOMES.find(h=>h.id==x);S.sel=h.id;S.type=S.chip=h.t;S.full=true;return go("explore")}
+ if(a==="submit"){S.chip=S.type;S.full=true;return go("explore")}
+ if(a==="area"){S.q=x;S.sel=null}
+ if(a==="pin"){S.sel=+x;S.full=false;render(true);document.getElementById("list").scrollTop=0;return}
+ if(a==="heart"){const n=+x;S.saved.has(n)?S.saved.delete(n):S.saved.add(n)}
+ if(a==="reset"){S.q="";S.min=2000;S.max=25000;S.chip="All";S.sel=null}
+ if(a==="sheet")S.sheet=x,keep=false;
+ if(a==="drawer")S.sheet="drawer",S.step=0,keep=false;
+ if(a==="close")S.sheet=null;
+ if(a==="next"){if(S.step<3)S.step++;else S.sheet=null}
+ if(a==="prev")S.step--;
+ if(a==="price"){const [k,n]=x.split(":");S[k]=+n;if(S.min>S.max)S[k==="min"?"max":"min"]=+n}
+ if(a==="quick"){[S.min,S.max]=x.split(":").map(Number)}
+ if(a==="date")S.date=x;
+ if(a==="am")S.am.has(x)?S.am.delete(x):S.am.add(x);
+ if(a==="sort")S.sort=x;
+ if(!keep){const s=S.sheet;S.sheet=null;render(true);S.sheet=s;phone.insertAdjacentHTML("beforeend",overlay());phone.querySelectorAll(".wheel .on").forEach(on=>on.parentElement.scrollTop=on.offsetTop-on.parentElement.offsetTop-44);return}
+ render(true);
+}
+phone.addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(!b)return;const h=b.dataset;act(h.a,h.x)});
+document.querySelector(".top").onclick=e=>{const v=e.target.dataset.v;if(!v)return;Object.assign(S,{v,cur:"home",stack:[],sheet:null,full:false,sel:null,q:"",min:2000,max:25000,sort:"Relevance",chip:"All",type:"Single Room",step:0});render()};
+function fit(){const k=Math.min(1,(innerWidth-8)/393,Math.max(480,innerHeight-70)/852);phone.style.transform=`scale(${k})`;const s=phone.parentElement;s.style.width=393*k+"px";s.style.height=852*k+"px"}
+phone.addEventListener("wheel",e=>{const l=e.target.closest(".pills");if(!l||Math.abs(e.deltaX)>Math.abs(e.deltaY))return;const was=l.scrollLeft;l.scrollLeft+=e.deltaY;if(l.scrollLeft!==was)e.preventDefault()},{passive:false});
+let dg=null,dragged=false;
+phone.addEventListener("pointerdown",e=>{const l=e.target.closest(".pills");dragged=false;dg=l&&e.pointerType==="mouse"?{l,x:e.clientX,s:l.scrollLeft}:null});
+addEventListener("pointermove",e=>{if(!dg)return;const d=(dg.x-e.clientX)/(phone.getBoundingClientRect().height/852);if(Math.abs(d)>5)dragged=true;if(dragged)dg.l.scrollLeft=dg.s+d});
+addEventListener("pointerup",()=>dg=null);
+phone.addEventListener("click",e=>{if(dragged&&e.target.closest(".pills")){e.stopPropagation();dragged=false}},true);
+phone.addEventListener("dragstart",e=>e.preventDefault());
+if(new URLSearchParams(location.search).get("v")==="d")S.v="d";
+addEventListener("resize",fit);fit();render();
+</script>
+</body>
+</html>
