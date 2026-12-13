@@ -98,6 +98,10 @@ h2{font-size:17px;font-weight:600}
 .attr{position:absolute;right:8px;top:218px;font-size:10px;color:#fff;z-index:1}
 .pin{position:absolute;background:#fff;border-radius:18px;padding:8px 12px;font-size:13px;font-weight:600;box-shadow:0 3px 8px #0006;animation:in .3s ease-out}
 .pin.on{background:var(--y)}
+.grp{position:absolute;display:flex;flex-direction:column;align-items:center;gap:4px;min-width:64px;animation:in .3s ease-out}
+.grp b{width:52px;height:52px;border-radius:50%;background:var(--y);border:3px solid #fff;color:#141414;font-size:17px;display:flex;align-items:center;justify-content:center;box-shadow:0 3px 8px #0006}
+.grp small{background:#fff;color:#141414;border-radius:10px;padding:3px 8px;font-size:12px;font-weight:600;white-space:nowrap;box-shadow:0 2px 6px #0005}
+.allg{position:absolute;right:14px;top:420px;white-space:nowrap;height:44px;background:#fff;border-radius:22px;padding:0 14px;font-size:13px;font-weight:600;box-shadow:0 3px 8px #0006}
 .sheet{position:absolute;left:0;right:0;bottom:0;height:var(--h);background:var(--wheat);border-radius:24px 24px 0 0;z-index:8;transition:height .35s cubic-bezier(.2,.8,.2,1);display:flex;flex-direction:column}
 .grab{touch-action:none;cursor:grab;padding:8px 16px 12px;flex:none;user-select:none}
 .grab i{display:block;width:40px;height:4px;border-radius:2px;background:var(--line);margin:0 auto 12px}
@@ -163,6 +167,18 @@ const HOMES=[
  {id:9,t:"Commercial",n:"Shop space",a:"Gopal Pura Mode",p:11500,sp:"Ground floor",s:1},
  {id:10,t:"Commercial",n:"Office space",a:"Shastri Nagar",p:17000,sp:"First floor",s:1}];
 const rs=n=>"₹"+n.toLocaleString("en-IN");
+// price bands match the quick picks in the price sheet
+const bandOf=p=>p<8000?0:p<=15000?1:2;
+const GSPOTS=[[112,236],[262,318],[132,388]];
+const short=n=>"₹"+(n/1000)+"k";
+function mapMarks(r){
+ const sel=r.find(h=>h.id===S.sel),open=S.band!=null?S.band:sel?bandOf(sel.p):null;
+ const pin=(h,x,y)=>`<button class="pin ${S.sel===h.id?"on":""}" data-a="pin" data-x="${h.id}" style="left:${x}px;top:${y}px">${rs(h.p)}</button>`;
+ if(open!==null){const g=r.filter(h=>bandOf(h.p)===open);return `<button class="allg" data-a="band" data-x="">All price groups</button>`+g.slice(0,6).map((h,i)=>pin(h,SPOTS[i][0],SPOTS[i][1]-44)).join("");}
+ return [0,1,2].map(b=>{const g=r.filter(h=>bandOf(h.p)===b),[x,y]=GSPOTS[b];if(!g.length)return "";if(g.length===1)return pin(g[0],x,y);
+  const lo=Math.min(...g.map(h=>h.p)),hi=Math.max(...g.map(h=>h.p)),range=lo===hi?short(lo):short(lo)+"–"+short(hi).slice(1);
+  return `<button class="grp" data-a="band" data-x="${b}" style="left:${x}px;top:${y}px" aria-label="${g.length} homes, ${rs(lo)} to ${rs(hi)} a month"><b>${g.length}</b><small>${range}</small></button>`;}).join("");
+}
 const SPOTS=[[112,262],[280,240],[196,424],[112,466],[250,350],[90,360]];
 const S={v:"c",type:"Single Room",chip:"All",q:"",sort:"Relevance",min:2000,max:25000,saved:new Set(),stack:[],cur:"home",full:false,sel:null,step:0,sheet:null,date:"Any time",am:new Set()};
 const phone=document.getElementById("phone");
@@ -203,7 +219,7 @@ search(){
 },
 explore(){
  const d=S.v==="d",type=d?S.type:S.chip,r=results(type);
- return `<div class="screen"><span class="attr">Map data © Google</span><div class="map">${r.slice(0,6).map((h,i)=>`<button class="pin ${S.sel===h.id?"on":""}" data-a="pin" data-x="${h.id}" style="left:${SPOTS[i][0]}px;top:${SPOTS[i][1]-44}px">${rs(h.p)}</button>`).join("")}</div>
+ return `<div class="screen"><span class="attr">Map data © Google</span><div class="map">${mapMarks(r)}</div>
  <div class="head"><div class="bar"><button class="ib" data-a="back" aria-label="Back">${I("arrow-left")}</button><button class="mid" data-a="go" data-x="search">${S.q?S.q.replace(/</g,"&lt;"):"Gopal Pura, Jaipur"}<small>${S.q?"Your search · tap to change":"Near searched location"}</small></button><button class="ib y" data-a="go" data-x="search" aria-label="Search">${I("search")}</button></div>
  ${d?"":`<div class="hs" data-k="types">${["All",...TYPES.map(t=>t[0])].map(t=>`<button class="chip ${S.chip===t?"on":""}" data-a="chip" data-x="${t}">${t}</button>`).join("")}</div>
  <div class="hs" data-k="tools">${[["Filters","sliders-horizontal"],["Sort","arrow-up-down"],["Price","tag"],["Availability","calendar"],["Amenities","layout-grid"]].map(([n,i])=>`<button class="chip" data-a="sheet" data-x="${n}">${I(i)}${n}</button>`).join("")}</div>`}</div>
@@ -276,6 +292,8 @@ function act(a,x){
  if(a==="open"){const h=HOMES.find(h=>h.id==x);S.sel=h.id;S.type=S.chip=h.t;S.full=true;return go("explore")}
  if(a==="submit"){S.chip=S.type;S.full=true;return go("explore")}
  if(a==="area"){S.q=x;S.sel=null}
+ if(a==="band"){S.band=x===""?null:+x;S.sel=null;S.full=false;render(true);return}
+ if(["type","rail","chip","seemap","open","area","reset","submit"].includes(a))S.band=null;
  if(a==="pin"){S.sel=+x;S.full=false;render(true);document.getElementById("list").scrollTop=0;return}
  if(a==="heart"){const n=+x;S.saved.has(n)?S.saved.delete(n):S.saved.add(n)}
  if(a==="reset"){S.q="";S.min=2000;S.max=25000;S.chip="All";S.sel=null}
@@ -293,7 +311,7 @@ function act(a,x){
  render(true);
 }
 phone.addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(!b)return;const h=b.dataset;act(h.a,h.x)});
-document.querySelector(".top").onclick=e=>{const v=e.target.dataset.v;if(!v)return;Object.assign(S,{v,cur:"home",stack:[],sheet:null,full:false,sel:null,q:"",min:2000,max:25000,sort:"Relevance",chip:"All",type:"Single Room",step:0});render()};
+document.querySelector(".top").onclick=e=>{const v=e.target.dataset.v;if(!v)return;Object.assign(S,{v,cur:"home",stack:[],sheet:null,full:false,sel:null,band:null,q:"",min:2000,max:25000,sort:"Relevance",chip:"All",type:"Single Room",step:0});render()};
 function fit(){const k=Math.min(1,(innerWidth-8)/393,Math.max(480,innerHeight-70)/852);phone.style.transform=`scale(${k})`;const s=phone.parentElement;s.style.width=393*k+"px";s.style.height=852*k+"px"}
 phone.addEventListener("wheel",e=>{const l=e.target.closest(".pills");if(!l||Math.abs(e.deltaX)>Math.abs(e.deltaY))return;const was=l.scrollLeft;l.scrollLeft+=e.deltaY;if(l.scrollLeft!==was)e.preventDefault()},{passive:false});
 let dg=null,dragged=false;
